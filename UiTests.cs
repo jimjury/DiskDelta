@@ -42,9 +42,15 @@ namespace DiskDelta {
      using(var bitmap=new Bitmap(f.Width,f.Height)){f.DrawToBitmap(bitmap,new Rectangle(Point.Empty,f.Size));bitmap.Save(Path.Combine(work,"ui-screenshot.png"),System.Drawing.Imaging.ImageFormat.Png);}
      Check(File.Exists(Path.Combine(work,"ui-screenshot.png")),"window rendered to screenshot");
      int saved=Directory.GetFiles(data,"*.snapshot.gz").Length;
+     // A tiny three-file scan can finish before the next button click on fast runners.
+     // Use enough directories that cancellation happens while enumeration is active.
+     string cancelFixture=Path.Combine(work,"cancel-fixture-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(cancelFixture);
+     for(int i=0;i<2048;i++)Directory.CreateDirectory(Path.Combine(cancelFixture,i.ToString("D4")));
+     Get<ComboBox>(f,"root").Text=cancelFixture;
      Get<Button>(f,"scan").PerformClick();Get<Button>(f,"stop").PerformClick();await Idle(f);
      Check(Directory.GetFiles(data,"*.snapshot.gz").Length==saved,"cancel leaves history intact");
      Check(Get<Button>(f,"scan").Enabled,"controls recover after cancellation");
+     Get<ComboBox>(f,"root").Text=fixture;
      var visual=Get<Overview>(f,"overview");Get<TabControl>(f,"tabs").SelectedIndex=4;
      visual.Navigate(Path.Combine(fixture,"文档"));Check(Get<Label>(visual,"location").Text.EndsWith("文档"),"visualization drills into subdirectory");
      var typeRows=(System.Collections.Generic.List<TypeSummary>)Get<DataGridView>(visual,"types").DataSource;
