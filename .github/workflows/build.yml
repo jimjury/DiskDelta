@@ -1,0 +1,21 @@
+name: Windows build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        shell: powershell
+        run: ./build.ps1 -Test
+      - name: Package portable executable
+        shell: powershell
+        run: |
+          Compress-Archive -Path bin/DiskDelta.exe,README.md,LICENSE -DestinationPath bin/DiskDelta-win-x64.zip
+          Get-FileHash bin/DiskDelta-win-x64.zip -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DiskDelta-win-x64
+          path: bin/DiskDelta-win-x64.zip

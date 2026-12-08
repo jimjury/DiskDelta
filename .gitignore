@@ -1,0 +1,10 @@
+Data/
+bin/
+portable/
+test-output/
+*.user
+*.snapshot.gz
+*.csv
+publish.local.cjs
+*.local.cjs
+DiskDelta-error.log
